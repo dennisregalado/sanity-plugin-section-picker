@@ -1,0 +1,83 @@
+{
+  "name": "sanity-plugin-section-picker",
+  "version": "0.1.0",
+  "description": "A page-builder \"Add item\" picker for Sanity Studio arrays: a two-column popover with a live preview of each section, rendered by your own site.",
+  "keywords": [
+    "sanity",
+    "sanity-plugin",
+    "page-builder",
+    "insert-menu",
+    "section-picker",
+    "preview"
+  ],
+  "homepage": "https://github.com/dennisregalado/sanity-plugin-section-picker#readme",
+  "bugs": {
+    "url": "https://github.com/dennisregalado/sanity-plugin-section-picker/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dennisregalado/sanity-plugin-section-picker.git"
+  },
+  "license": "MIT",
+  "author": "Dennis Regalado <dennis@baggy.studio>",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./preview": {
+      "import": "./dist/preview.js",
+      "default": "./dist/preview.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "browserslist": "extends @sanity/browserslist-config",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",
+    "format": "prettier --write --cache --ignore-unknown .",
+    "lint": "eslint .",
+    "prepublishOnly": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "watch": "pkg-utils watch --strict",
+    "link-watch": "plugin-kit link-watch"
+  },
+  "devDependencies": {
+    "@sanity/pkg-utils": "^10.7.2",
+    "@sanity/plugin-kit": "^6.0.0",
+    "@types/react": "^19.2.17",
+    "@typescript-eslint/eslint-plugin": "^8.62.0",
+    "@typescript-eslint/parser": "^8.62.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-sanity": "^7.1.4",
+    "eslint-plugin-prettier": "^5.5.6",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.9.1",
+    "prettier-plugin-packagejson": "^3.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.0.0",
+    "styled-components": "^6.7.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "sanity": "^7"
+  },
+  "engines": {
+    "node": ">=20.19 <22 || >=22.12"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/ui": "^4.4.16"
+  }
+}
