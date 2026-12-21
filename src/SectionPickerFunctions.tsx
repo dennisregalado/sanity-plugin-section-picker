@@ -1,5 +1,13 @@
 import {AddIcon} from '@sanity/icons/Add'
-import {Button, Flex, Grid, useClickOutsideEvent, useGlobalKeyDown} from '@sanity/ui'
+import {
+  BoundaryElementProvider,
+  Button,
+  Flex,
+  Grid,
+  PortalProvider,
+  useClickOutsideEvent,
+  useGlobalKeyDown,
+} from '@sanity/ui'
 import {Popover} from '@sanity/ui/popover'
 import {type JSX, useCallback, useMemo, useRef, useState} from 'react'
 import type {ArrayInputFunctionsProps, ArraySchemaType, ObjectItem} from 'sanity'
@@ -12,7 +20,6 @@ import type {ResolvedOptions} from './types'
 import {useSectionLibrary} from './useSectionLibrary'
 
 /** The picker's size, like Shopify's: room for the list and a readable preview. */
-const WIDTH = 640
 const HEIGHT = 560
 const MENU_WIDTH = 240
 
@@ -90,43 +97,52 @@ export function SectionPickerFunctions(props: SectionPickerFunctionsProps): JSX.
         onClick={() => (open ? close() : setOpen(true))}
       />
       {open && (
-        <Popover
-          ref={popoverRef}
-          open
-          portal
-          constrainSize
-          overflow="hidden"
-          placement="bottom"
-          fallbackPlacements={['top']}
-          referenceBoundary={grid}
-          referenceElement={button}
-          content={
-            <Flex style={{width: WIDTH, height: HEIGHT, maxWidth: '100%', maxHeight: '100%'}}>
-              <Flex
-                direction="column"
-                style={{
-                  width: MENU_WIDTH,
-                  flex: 'none',
-                  borderRight: '1px solid var(--card-border-color)',
-                }}
-              >
-                <SectionPickerMenu
-                  entries={entries}
-                  insertMenu={schemaType.options?.insertMenu}
-                  onActivate={setActive}
-                  onSelect={insert}
-                />
-              </Flex>
-              <Flex direction="column" flex={1}>
-                <SectionPreview
-                  options={options}
-                  section={shown?.preview ?? null}
-                  onSelect={() => shown && insert(shown)}
-                />
-              </Flex>
-            </Flex>
-          }
-        />
+        // Render into the body and size against the window, not the document pane: a narrow pane
+        // (Presentation, split panes) clips its own portal and would squeeze the preview. Sanity
+        // documents this body-level escape for custom inputs.
+        <BoundaryElementProvider element={document.body}>
+          <PortalProvider element={document.body}>
+            <Popover
+              ref={popoverRef}
+              open
+              portal
+              constrainSize
+              overflow="hidden"
+              // The theme's second container width (640px); constrainSize narrows it to the window.
+              width={1}
+              placement="bottom"
+              fallbackPlacements={['top', 'left', 'right']}
+              referenceBoundary={grid}
+              referenceElement={button}
+              content={
+                <Flex style={{width: '100%', height: HEIGHT, maxHeight: '100%'}}>
+                  <Flex
+                    direction="column"
+                    style={{
+                      width: MENU_WIDTH,
+                      flex: 'none',
+                      borderRight: '1px solid var(--card-border-color)',
+                    }}
+                  >
+                    <SectionPickerMenu
+                      entries={entries}
+                      insertMenu={schemaType.options?.insertMenu}
+                      onActivate={setActive}
+                      onSelect={insert}
+                    />
+                  </Flex>
+                  <Flex direction="column" flex={1}>
+                    <SectionPreview
+                      options={options}
+                      section={shown?.preview ?? null}
+                      onSelect={() => shown && insert(shown)}
+                    />
+                  </Flex>
+                </Flex>
+              }
+            />
+          </PortalProvider>
+        </BoundaryElementProvider>
       )}
       {children}
     </Grid>
