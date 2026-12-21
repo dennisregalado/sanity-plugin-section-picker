@@ -20,8 +20,9 @@ export interface SectionPreviewOptions {
 type Distribute<T> = T extends unknown ? Omit<T, 'protocol'> : never
 
 /**
- * Runs on the site page the section picker frames. The page renders one sample of each section,
- * each wrapped in an element with `data-section-preview="<type name>"` and the `hidden` attribute.
+ * Runs on the site page the section picker frames. The page renders its samples,
+ * each wrapped in an element with `data-section-preview="<id>"` and the `hidden` attribute: the id is
+ * the sample's `_key` when the Studio uses a section library, its type name otherwise.
  * This shows the sample the Studio asks for and reports its height, so the Studio can scale it
  * into the picker. Framework-agnostic: call it once the samples are in the DOM, and call the
  * returned function to stop.
@@ -44,7 +45,7 @@ export function connectSectionPreview(options: SectionPreviewOptions = {}): () =
     observer = null
     let shown: HTMLElement | undefined
     for (const sample of samples()) {
-      // The first sample of a type wins if the page renders more than one.
+      // The first element with an id wins if the page renders it more than once.
       const match = !shown && sample.getAttribute(SAMPLE_ATTRIBUTE) === section
       sample.hidden = !match
       if (match) shown = sample

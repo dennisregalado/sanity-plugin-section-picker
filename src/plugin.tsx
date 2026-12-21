@@ -8,6 +8,7 @@ import {
   type SchemaType,
 } from 'sanity'
 
+import {RenderPreviewContext} from './context'
 import {SectionPickerFunctions} from './SectionPickerFunctions'
 import type {ResolvedOptions, SectionPickerOptions} from './types'
 
@@ -29,6 +30,8 @@ export const sectionPicker = definePlugin<SectionPickerOptions>((options) => {
   const resolved: ResolvedOptions = {
     types: options.types,
     previewUrl: options.previewUrl,
+    library: options.library ?? null,
+    families: options.families ?? [],
     viewport: options.viewport ?? {width: 1280, height: 800},
   }
 
@@ -37,7 +40,11 @@ export const sectionPicker = definePlugin<SectionPickerOptions>((options) => {
   }
 
   function SectionPickerInput(props: ArrayOfObjectsInputProps) {
-    return props.renderDefault({...props, arrayFunctions: ArrayFunctions})
+    return (
+      <RenderPreviewContext.Provider value={props.renderPreview}>
+        {props.renderDefault({...props, arrayFunctions: ArrayFunctions})}
+      </RenderPreviewContext.Provider>
+    )
   }
 
   return {

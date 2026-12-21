@@ -1,13 +1,15 @@
 import {AddIcon} from '@sanity/icons/Add'
 import {Button, Flex, Grid, useClickOutsideEvent, useGlobalKeyDown} from '@sanity/ui'
 import {Popover} from '@sanity/ui/popover'
-import {type JSX, useCallback, useRef, useState} from 'react'
-import type {ArrayInputFunctionsProps, ArraySchemaType, ObjectItem, SchemaType} from 'sanity'
+import {type JSX, useCallback, useMemo, useRef, useState} from 'react'
+import type {ArrayInputFunctionsProps, ArraySchemaType, ObjectItem} from 'sanity'
 import {useTranslation} from 'sanity/i18n'
 
+import {buildEntries, copySample, type Variant} from './entries'
 import {SectionPickerMenu} from './SectionPickerMenu'
 import {SectionPreview} from './SectionPreview'
 import type {ResolvedOptions} from './types'
+import {useSectionLibrary} from './useSectionLibrary'
 
 /** The picker's size, like Shopify's: room for the list and a readable preview. */
 const WIDTH = 640
@@ -20,44 +22,53 @@ export type SectionPickerFunctionsProps = ArrayInputFunctionsProps<ObjectItem, A
 
 /**
  * The array's "Add item…" button, opening the section picker instead of Sanity's insert menu.
- * Items are created and appended exactly as the native button does.
+ * Items are appended exactly as the native button does: a library sample as a copy, otherwise an
+ * empty item of the chosen type.
  */
 export function SectionPickerFunctions(props: SectionPickerFunctionsProps): JSX.Element | null {
   const {schemaType, readOnly, children, onValueCreate, onItemAppend, options} = props
   const {t} = useTranslation()
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState<SchemaType | null>(schemaType.of[0] ?? null)
+  const [active, setActive] = useState<Variant | null>(null)
   const [grid, setGrid] = useState<HTMLDivElement | null>(null)
   const [button, setButton] = useState<HTMLButtonElement | null>(null)
   const popoverRef = useRef<HTMLDivElement | null>(null)
 
-  const close = useCallback(() => setOpen(false), [])
+  const library = useSectionLibrary(options.library, open)
+  const entries = useMemo(
+    () => (library === undefined ? null : buildEntries(schemaType.of, options.families, library)),
+    [library, schemaType.of, options.families],
+  )
+  // Until a row is hovered or focused, the first one is previewed.
+  const shown = active ?? entries?.[0]?.variants[0] ?? null
+
+  const close = useCallback(() => {
+    setOpen(false)
+    setActive(null)
+  }, [])
   useClickOutsideEvent(close, () => [popoverRef.current, button])
   useGlobalKeyDown(
     useCallback(
       (event: KeyboardEvent) => {
         if (event.key === 'Escape' && open) {
-          setOpen(false)
+          close()
           button?.focus()
         }
       },
-      [open, button],
+      [open, close, button],
     ),
   )
 
   const insert = useCallback(
-    (type: SchemaType) => {
-      onItemAppend(onValueCreate(type as ArraySchemaType))
-      setOpen(false)
+    (variant: Variant) => {
+      onItemAppend(
+        variant.sample
+          ? (copySample(variant.sample) as ObjectItem)
+          : onValueCreate(variant.type as ArraySchemaType),
+      )
+      close()
     },
-    [onItemAppend, onValueCreate],
-  )
-  const insertByName = useCallback(
-    (name: string) => {
-      const type = schemaType.of.find((entry) => entry.name === name)
-      if (type) insert(type)
-    },
-    [schemaType.of, insert],
+    [onItemAppend, onValueCreate, close],
   )
 
   if (schemaType.options?.disableActions?.includes('add')) return null
@@ -76,7 +87,7 @@ export function SectionPickerFunctions(props: SectionPickerFunctionsProps): JSX.
         text={t('inputs.array.action.add-item-select-type')}
         disabled={readOnly}
         selected={open}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => (open ? close() : setOpen(true))}
       />
       {open && (
         <Popover
@@ -100,7 +111,7 @@ export function SectionPickerFunctions(props: SectionPickerFunctionsProps): JSX.
                 }}
               >
                 <SectionPickerMenu
-                  schemaTypes={schemaType.of}
+                  entries={entries}
                   insertMenu={schemaType.options?.insertMenu}
                   onActivate={setActive}
                   onSelect={insert}
@@ -109,8 +120,8 @@ export function SectionPickerFunctions(props: SectionPickerFunctionsProps): JSX.
               <Flex direction="column" flex={1}>
                 <SectionPreview
                   options={options}
-                  section={active?.name ?? null}
-                  onSelect={insertByName}
+                  section={shown?.preview ?? null}
+                  onSelect={() => shown && insert(shown)}
                 />
               </Flex>
             </Flex>

@@ -7,7 +7,7 @@ type Distribute<T> = T extends unknown ? Omit<T, 'protocol'> : never
 export interface PreviewFrame {
   /** Attach to the `<iframe>`. */
   attach: (frame: HTMLIFrameElement | null) => void
-  /** Type names the page has a sample for; `null` until the page is ready. */
+  /** Ids of the samples the page renders; `null` until the page is ready. */
   sections: ReadonlySet<string> | null
   /** The sample the page is showing and its height, as last reported. */
   shown: {section: string; height: number} | null

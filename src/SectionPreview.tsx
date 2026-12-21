@@ -10,9 +10,9 @@ const MAX_VIEWPORTS = 4
 
 export interface SectionPreviewProps {
   options: ResolvedOptions
-  /** The section type to preview, or `null` for none. */
+  /** The sample to preview, by its id on the preview page, or `null` for none. */
   section: string | null
-  onSelect: (section: string) => void
+  onSelect: () => void
 }
 
 /**
@@ -52,7 +52,7 @@ export function SectionPreview({options, section, onSelect}: SectionPreviewProps
           radius={2}
           shadow={1}
           overflow="hidden"
-          onClick={visible ? () => onSelect(section!) : undefined}
+          onClick={visible ? onSelect : undefined}
           style={{
             position: 'relative',
             flex: 'none',
@@ -88,14 +88,14 @@ export function SectionPreview({options, section, onSelect}: SectionPreviewProps
         </Card>
       </Flex>
 
-      {!visible && section !== null && (
+      {!visible && (
         <Flex
           align="center"
           justify="center"
           gap={3}
           style={{position: 'absolute', inset: 0, pointerEvents: 'none'}}
         >
-          {ready && (!available || empty) ? <NoPreview /> : <Spinner muted />}
+          {ready && (section === null || !available || empty) ? <NoPreview /> : <Spinner muted />}
         </Flex>
       )}
     </Card>

@@ -1,2 +1,2 @@
 export {sectionPicker} from './plugin'
-export type {SectionPickerOptions} from './types'
+export type {SectionFamily, SectionLibraryOptions, SectionPickerOptions} from './types'
