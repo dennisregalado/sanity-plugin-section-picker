@@ -34,9 +34,14 @@
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
+  "bin": {
+    "sanity-plugin-section-picker": "bin/skills.mjs"
+  },
   "browserslist": "extends @sanity/browserslist-config",
   "files": [
-    "dist"
+    "dist",
+    "skills",
+    "bin"
   ],
   "scripts": {
     "build": "plugin-kit verify-package --silent && pkg-utils build --strict --check --clean",

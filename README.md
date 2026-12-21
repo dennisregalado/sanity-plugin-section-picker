@@ -71,6 +71,17 @@ Keep the page out of search engines (`<meta name="robots" content="noindex">`). 
 
 The picker loads `previewUrl` once in a hidden iframe at the viewport size and keeps it loaded while the popover is open. Hovering or focusing a row posts `show` to the page, which un-hides that sample and reports its height. The Studio scales the frame to fit the preview column. Messages are checked against the Studio's and the page's origins.
 
+## Agent skill
+
+The package ships a setup skill for coding agents (Claude Code, Codex, Cursor): the Studio options, the Section Library, families, the preview page for SvelteKit, Next.js and others, and what to check when a preview is empty.
+
+```bash
+npx sanity-plugin-section-picker skills sync    # copies skills/ into .claude/skills and .agents/skills
+npx sanity-plugin-section-picker skills check   # exits 1 when the copies are out of date
+```
+
+A skill edited in the project is kept on sync unless you pass `--force`.
+
 ## License
 
 MIT
