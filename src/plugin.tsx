@@ -1,17 +1,19 @@
-import {useCallback} from 'react'
+import {useCallback, useContext} from 'react'
 import {
   type ArrayInputFunctionsProps,
   type ArrayOfObjectsInputProps,
   type ArraySchemaType,
   definePlugin,
   type InputProps,
+  type ItemProps,
   type ObjectItem,
+  type ObjectItemProps,
   type RenderPreviewCallbackProps,
   type SchemaType,
   useFormValue,
 } from 'sanity'
 
-import {RenderPreviewContext} from './context'
+import {ItemLayoutContext, RenderPreviewContext} from './context'
 import {getPreviewLayout} from './previewLayout'
 import {SectionPickerFunctions} from './SectionPickerFunctions'
 import type {ResolvedOptions, SectionPickerOptions} from './types'
@@ -22,6 +24,25 @@ function isPickerArray(schemaType: SchemaType, types: string[]): boolean {
     if (types.includes(type.name)) return true
   }
   return false
+}
+
+/**
+ * Shows an array item's own row in the array's layout. Sections and references both draw their row
+ * with `inputProps.renderPreview`; the fields inside an item keep their own.
+ */
+function SectionPickerItem(props: ObjectItemProps) {
+  const {inputProps} = props
+  const {renderPreview} = inputProps
+  const layout = useContext(ItemLayoutContext)
+  const renderItemPreview = useCallback(
+    (previewProps: RenderPreviewCallbackProps) =>
+      renderPreview(previewProps.layout === 'default' ? {...previewProps, layout} : previewProps),
+    [renderPreview, layout],
+  )
+  return props.renderDefault({
+    ...props,
+    inputProps: {...inputProps, renderPreview: renderItemPreview},
+  })
 }
 
 /**
@@ -49,25 +70,12 @@ export const sectionPicker = definePlugin<SectionPickerOptions>((options) => {
     // The library's rows keep their subtitles: that's what tells samples of one type apart.
     const inLibrary = useFormValue(['_type']) === resolved.library?.type
     const layout = inLibrary ? 'default' : getPreviewLayout(value?.length ?? 0)
-    const renderItemPreview = useCallback(
-      (previewProps: RenderPreviewCallbackProps) => {
-        // Sanity hands this callback on to the fields inside each item; those keep their own layout.
-        const key = (previewProps.value as Partial<ObjectItem> | undefined)?._key
-        const isItem = key !== undefined && value?.some((item) => item._key === key)
-        return renderPreview(
-          isItem && previewProps.layout === 'default' ? {...previewProps, layout} : previewProps,
-        )
-      },
-      [renderPreview, value, layout],
-    )
 
     return (
       <RenderPreviewContext.Provider value={renderPreview}>
-        {props.renderDefault({
-          ...props,
-          arrayFunctions: ArrayFunctions,
-          renderPreview: renderItemPreview,
-        })}
+        <ItemLayoutContext.Provider value={layout}>
+          {props.renderDefault({...props, arrayFunctions: ArrayFunctions})}
+        </ItemLayoutContext.Provider>
       </RenderPreviewContext.Provider>
     )
   }
@@ -79,6 +87,12 @@ export const sectionPicker = definePlugin<SectionPickerOptions>((options) => {
         input: (props: InputProps) =>
           isPickerArray(props.schemaType, resolved.types) ? (
             <SectionPickerInput {...(props as ArrayOfObjectsInputProps)} />
+          ) : (
+            props.renderDefault(props)
+          ),
+        item: (props: ItemProps) =>
+          isPickerArray(props.parentSchemaType, resolved.types) ? (
+            <SectionPickerItem {...(props as ObjectItemProps)} />
           ) : (
             props.renderDefault(props)
           ),
