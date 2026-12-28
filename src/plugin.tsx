@@ -1,4 +1,4 @@
-import {useCallback, useContext} from 'react'
+import {useCallback} from 'react'
 import {
   type ArrayInputFunctionsProps,
   type ArrayOfObjectsInputProps,
@@ -10,11 +10,9 @@ import {
   type ObjectItemProps,
   type RenderPreviewCallbackProps,
   type SchemaType,
-  useFormValue,
 } from 'sanity'
 
-import {ItemLayoutContext, RenderPreviewContext} from './context'
-import {getPreviewLayout} from './previewLayout'
+import {RenderPreviewContext} from './context'
 import {SectionPickerFunctions} from './SectionPickerFunctions'
 import type {ResolvedOptions, SectionPickerOptions} from './types'
 
@@ -27,28 +25,29 @@ function isPickerArray(schemaType: SchemaType, types: string[]): boolean {
 }
 
 /**
- * Shows an array item's own row in the array's layout. Sections and references both draw their row
- * with `inputProps.renderPreview`; the fields inside an item keep their own.
+ * Shows an array item's own row with Sanity's compact preview. Sections and references both draw
+ * their row with `inputProps.renderPreview`; the fields inside an item keep their own.
  */
 function SectionPickerItem(props: ObjectItemProps) {
   const {inputProps} = props
   const {renderPreview} = inputProps
-  const layout = useContext(ItemLayoutContext)
-  const renderItemPreview = useCallback(
+  const renderCompactPreview = useCallback(
     (previewProps: RenderPreviewCallbackProps) =>
-      renderPreview(previewProps.layout === 'default' ? {...previewProps, layout} : previewProps),
-    [renderPreview, layout],
+      renderPreview(
+        previewProps.layout === 'default' ? {...previewProps, layout: 'compact'} : previewProps,
+      ),
+    [renderPreview],
   )
   return props.renderDefault({
     ...props,
-    inputProps: {...inputProps, renderPreview: renderItemPreview},
+    inputProps: {...inputProps, renderPreview: renderCompactPreview},
   })
 }
 
 /**
  * Replaces the "Add item" button of the configured array types with the section picker, and shows
- * their items with Sanity's compact previews once there are four or more, except in the section
- * library. The rest of the array input (its items, ordering and item menus) stays Sanity's own.
+ * their items with Sanity's compact previews. The rest of the array input (its items, ordering and
+ * item menus) stays Sanity's own.
  *
  * @public
  */
@@ -66,16 +65,9 @@ export const sectionPicker = definePlugin<SectionPickerOptions>((options) => {
   }
 
   function SectionPickerInput(props: ArrayOfObjectsInputProps) {
-    const {renderPreview, value} = props
-    // The library's rows keep their subtitles: that's what tells samples of one type apart.
-    const inLibrary = useFormValue(['_type']) === resolved.library?.type
-    const layout = inLibrary ? 'default' : getPreviewLayout(value?.length ?? 0)
-
     return (
-      <RenderPreviewContext.Provider value={renderPreview}>
-        <ItemLayoutContext.Provider value={layout}>
-          {props.renderDefault({...props, arrayFunctions: ArrayFunctions})}
-        </ItemLayoutContext.Provider>
+      <RenderPreviewContext.Provider value={props.renderPreview}>
+        {props.renderDefault({...props, arrayFunctions: ArrayFunctions})}
       </RenderPreviewContext.Provider>
     )
   }

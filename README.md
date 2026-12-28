@@ -2,7 +2,7 @@
 
 A page-builder "Add item" picker for Sanity Studio arrays: a two-column popover with the array's types on the left and a live preview of the hovered section on the right, rendered by your own site.
 
-- **Studio plugin** (`sanity-plugin-section-picker`): replaces the array's "Add item" button, and shows its items with Sanity's compact previews once there are four or more (except in the section library, where subtitles tell the samples apart). The list, sorting, item menus and insertion stay native. The left column mirrors Sanity's insert menu: its search, `insertMenu` groups as tabs, and each type's schema title and icon.
+- **Studio plugin** (`sanity-plugin-section-picker`): replaces the array's "Add item" button, and shows its items with Sanity's compact previews. The list, sorting, item menus and insertion stay native. The left column mirrors Sanity's insert menu: its search, `insertMenu` groups as tabs, and each type's schema title and icon.
 - **Preview runtime** (`sanity-plugin-section-picker/preview`): a framework-agnostic function for the site page the picker frames. It shows the sample the Studio asks for and reports its height.
 
 The site renders the samples, so previews always match production: same components, same CSS, same data. No screenshots, API route or headless browser.
