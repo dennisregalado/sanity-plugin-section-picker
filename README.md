@@ -44,6 +44,14 @@ Arrays with `disableActions: ['add']` or `readOnly` behave as they do natively. 
 
 Keyboard: ↓ from the search moves into the list, Enter picks the first match, → opens a nested list, ← or Escape goes back. Searching lists matching variants directly.
 
+### Hiding sections
+
+Give a section type a boolean `hidden` field and its rows get an eye button, like Shopify's theme editor. It appears when the row is hovered or focused; a hidden section keeps it showing and its row is dimmed. Clicking it writes `hidden: true` on the item, and removes the field to show the section again. Keep the field out of the form with `hidden: true`, and leave such sections out on the site (`sections[hidden != true]`).
+
+```ts
+defineField({name: 'hidden', type: 'boolean', hidden: true})
+```
+
 ## Preview page
 
 Render the samples, each wrapped in an element with the `hidden` attribute and `data-section-preview` set to its id: the sample's `_key` with a library, or its type name without one. Then connect once they're in the DOM:
