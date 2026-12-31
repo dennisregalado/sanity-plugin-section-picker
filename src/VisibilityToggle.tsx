@@ -102,7 +102,7 @@ export function VisibilityToggle(props: {item: ObjectItemProps; children: ReactN
     onChange(hidden ? unset([HIDDEN_FIELD]) : set(true, [HIDDEN_FIELD]))
   }, [onChange, hidden])
 
-  const label = hidden ? 'Show item' : 'Hide item'
+  const label = hidden ? 'Show section' : 'Hide section'
   const style: CSSProperties = {
     position: 'absolute',
     zIndex: 1,
