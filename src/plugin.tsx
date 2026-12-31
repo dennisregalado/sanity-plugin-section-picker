@@ -15,6 +15,7 @@ import {
 import {RenderPreviewContext} from './context'
 import {SectionPickerFunctions} from './SectionPickerFunctions'
 import type {ResolvedOptions, SectionPickerOptions} from './types'
+import {hasHiddenField, VisibilityToggle} from './VisibilityToggle'
 
 function isPickerArray(schemaType: SchemaType, types: string[]): boolean {
   if (schemaType.jsonType !== 'array') return false
@@ -26,7 +27,8 @@ function isPickerArray(schemaType: SchemaType, types: string[]): boolean {
 
 /**
  * Shows an array item's own row with Sanity's compact preview. Sections and references both draw
- * their row with `inputProps.renderPreview`; the fields inside an item keep their own.
+ * their row with `inputProps.renderPreview`; the fields inside an item keep their own. Items whose
+ * type declares a boolean `hidden` field get an eye button to hide them.
  */
 function SectionPickerItem(props: ObjectItemProps) {
   const {inputProps} = props
@@ -38,10 +40,15 @@ function SectionPickerItem(props: ObjectItemProps) {
       ),
     [renderPreview],
   )
-  return props.renderDefault({
+  const row = props.renderDefault({
     ...props,
     inputProps: {...inputProps, renderPreview: renderCompactPreview},
   })
+  return hasHiddenField(props.schemaType) ? (
+    <VisibilityToggle item={props}>{row}</VisibilityToggle>
+  ) : (
+    row
+  )
 }
 
 /**
