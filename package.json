@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-section-picker",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A page-builder \"Add item\" picker for Sanity Studio arrays: a two-column popover with a live preview of each section, rendered by your own site.",
   "keywords": [
     "sanity",
