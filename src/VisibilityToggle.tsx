@@ -27,13 +27,21 @@ const TOGGLE = 'data-section-picker-visibility-toggle'
 
 // The toggle shows while the row is hovered or focused, and stays shown on a hidden item, which is
 // dimmed until it's hovered. Same timing as the row's own hover border.
+// The row is isolated because Sanity's change bar, inside it, takes `z-index: 10` on hover: without
+// it the row would jump over the toggle whenever it's hovered, hiding it and taking its clicks.
+// The toggle is beside Sanity's row, not in it, so the row's card (the one around the preview) keeps
+// its hover border here while the toggle is hovered. At rest the toggle shows the preview's colour.
 const CSS = `
 [${ROOT}] > [${TOGGLE}] { opacity: 0; transition: opacity 50ms linear; }
 [${ROOT}]:not([data-read-only]):hover > [${TOGGLE}],
 [${ROOT}]:not([data-read-only]):focus-within > [${TOGGLE}],
 [${ROOT}][data-hidden] > [${TOGGLE}] { opacity: 1; }
-[${ROOT}] > :first-child { transition: opacity 50ms linear; }
+[${ROOT}] > :first-child { isolation: isolate; transition: opacity 50ms linear; }
 [${ROOT}][data-hidden]:not(:hover) > :first-child { opacity: 0.55; }
+[${ROOT}]:has(> [${TOGGLE}]:hover) > :first-child div[data-ui='Card'][aria-selected='false']:has(button[data-ui='Card']) {
+  border-color: var(--card-shadow-umbra-color);
+}
+[${ROOT}] > [${TOGGLE}] button:not(:hover) { background-color: transparent; }
 `
 
 /** Where the toggle sits: centred on the item's preview, just inside its right edge. */
