@@ -2,7 +2,7 @@
 
 A page-builder "Add item" picker for Sanity Studio arrays: a two-column popover with the array's types on the left and a live preview of the hovered section on the right, rendered by your own site.
 
-- **Studio plugin** (`sanity-plugin-section-picker`): replaces the array's "Add item" button, and shows its items with Sanity's compact previews. The list, sorting, item menus and insertion stay native. The left column mirrors Sanity's insert menu: its search, `insertMenu` groups as tabs, and each type's schema title and icon.
+- **Studio plugin** (`sanity-plugin-section-picker`): replaces the array's "Add item" button, opens from each item's "Add item before" and "Add item after" too, and shows the items with Sanity's compact previews. The list, sorting and the rest of the item menus stay native. The left column mirrors Sanity's insert menu: its search, `insertMenu` groups as tabs, and each type's schema title and icon.
 - **Preview runtime** (`sanity-plugin-section-picker/preview`): a framework-agnostic function for the site page the picker frames. It shows the sample the Studio asks for and reports its height.
 
 The site renders the samples, so previews always match production: same components, same CSS, same data. No screenshots, API route or headless browser.
@@ -40,7 +40,7 @@ export default defineConfig({
 | `families`   | none                         | `{name, title, icon?, of}`: types listed under one row, in the order of `of`                    |
 | `viewport`   | `{width: 1280, height: 800}` | The size samples render at before they're scaled into the picker                                |
 
-Arrays with `disableActions: ['add']` or `readOnly` behave as they do natively. A copied sample gets a new `_key`; its nested keys stay, as with Sanity's own Duplicate. A type without a sample inserts an empty item.
+The item menu's "Add item before" and "Add item after" open the picker at that item and insert the pick there, opened for editing as Sanity does. Arrays with `disableActions` (`add`, `addBefore`, `addAfter`) or `readOnly` behave as they do natively. A copied sample gets a new `_key`; its nested keys stay, as with Sanity's own Duplicate. A type without a sample inserts an empty item.
 
 Keyboard: ↓ from the search moves into the list, Enter picks the first match, → opens a nested list, ← or Escape goes back. Searching lists matching variants directly.
 

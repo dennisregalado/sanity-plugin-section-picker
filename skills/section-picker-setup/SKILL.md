@@ -66,7 +66,7 @@ export default defineConfig({
 });
 ```
 
-Only "Add item" changes. Sorting, item menus, insertion, `disableActions: ['add']` and `readOnly` stay native. Rows use each type's schema `title` and `icon`; nested rows use the item's own Studio preview. A section type with a boolean `hidden` field gets an eye button on its array rows (shown on hover, always shown when hidden) that sets `hidden: true` on the item and unsets it again; the site should filter `hidden != true`.
+"Add item" and each item's "Add item before" / "Add item after" open the picker, which inserts at that place. Sorting, the rest of the item menus, `disableActions` and `readOnly` stay native. Rows use each type's schema `title` and `icon`; nested rows use the item's own Studio preview. A section type with a boolean `hidden` field gets an eye button on its array rows (shown on hover, always shown when hidden) that sets `hidden: true` on the item and unsets it again; the site should filter `hidden != true`.
 
 ## 3. Section Library and families
 

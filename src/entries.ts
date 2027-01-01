@@ -116,3 +116,14 @@ function randomKey(): string {
 export function copySample(sample: Sample): Sample {
   return {...structuredClone(sample), _key: randomKey()}
 }
+
+/**
+ * The item a variant inserts: a copy of its sample, or an empty item of its type, as Sanity's own
+ * insert creates one.
+ */
+export function createItem(variant: Variant): {_key: string; _type?: string} {
+  if (variant.sample) return copySample(variant.sample)
+  return variant.type.name === 'object'
+    ? {_key: randomKey()}
+    : {_type: variant.type.name, _key: randomKey()}
+}

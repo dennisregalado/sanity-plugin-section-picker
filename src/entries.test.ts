@@ -1,7 +1,7 @@
 import type {SchemaType} from 'sanity'
 import {describe, expect, it} from 'vitest'
 
-import {buildEntries, copySample, type Sample, toSamples} from './entries'
+import {buildEntries, copySample, createItem, type Sample, toSamples} from './entries'
 
 const type = (name: string, title: string) => ({name, title, jsonType: 'object'}) as SchemaType
 const types = [type('hero', 'Hero'), type('faq', 'FAQ'), type('imageHero', 'Image Hero')]
@@ -62,5 +62,19 @@ describe('copySample', () => {
     expect(copy._key).toMatch(/^[0-9a-f]{12}$/)
     expect(copy.content).toEqual(sample.content)
     expect(copy.content).not.toBe(sample.content)
+  })
+})
+
+describe('createItem', () => {
+  it('creates an empty item of the type without a sample, as Sanity does', () => {
+    const item = createItem({key: 'hero', type: types[0], preview: 'hero', sample: null})
+    expect(item).toEqual({_type: 'hero', _key: expect.stringMatching(/^[0-9a-f]{12}$/)})
+  })
+
+  it('copies the sample under a new key', () => {
+    const sample: Sample = {_key: 'a1', _type: 'hero', heading: 'Hi'}
+    const item = createItem({key: 'a1', type: types[0], preview: 'a1', sample})
+    expect(item).toMatchObject({_type: 'hero', heading: 'Hi'})
+    expect(item._key).not.toBe('a1')
   })
 })
